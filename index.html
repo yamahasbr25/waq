@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#128C7E" />
+  <title>WhatsApp Business Sender</title>
+  <style>
+    :root {
+      --wa: #128C7E;
+      --wa-dark: #075E54;
+      --wa-soft: #e8f7f3;
+      --ink: #17212b;
+      --muted: #6b7280;
+      --line: #dfe5e9;
+      --bg: #f4f7f8;
+      --white: #ffffff;
+      --danger: #c62828;
+      --shadow: 0 18px 45px rgba(16, 24, 40, .10);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+                   "Segoe UI", Roboto, Arial, sans-serif;
+      background:
+        radial-gradient(circle at top right, rgba(18,140,126,.16), transparent 36%),
+        linear-gradient(180deg, #eef7f5 0%, var(--bg) 42%, #eef2f4 100%);
+      color: var(--ink);
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 22px;
+    }
+
+    .app {
+      width: min(100%, 520px);
+      background: var(--white);
+      border: 1px solid rgba(18, 140, 126, .10);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, var(--wa-dark), var(--wa));
+      color: #fff;
+      padding: 26px 24px 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 170px;
+      height: 170px;
+      border-radius: 50%;
+      right: -65px;
+      top: -70px;
+      background: rgba(255,255,255,.08);
+    }
+
+    .brand-row {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .brand-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      background: rgba(255,255,255,.14);
+      border: 1px solid rgba(255,255,255,.18);
+      font-size: 25px;
+      flex: 0 0 auto;
+    }
+
+    h1 {
+      font-size: clamp(22px, 5vw, 29px);
+      line-height: 1.1;
+      margin: 0;
+      letter-spacing: -.4px;
+    }
+
+    .hero p {
+      margin: 8px 0 0;
+      color: rgba(255,255,255,.84);
+      font-size: 14px;
+      line-height: 1.55;
+      max-width: 420px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .content {
+      padding: 24px;
+    }
+
+    .field-label {
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 9px;
+      display: block;
+    }
+
+    .field-wrap {
+      position: relative;
+    }
+
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 112px;
+      resize: vertical;
+      border: 1.5px solid var(--line);
+      border-radius: 18px;
+      padding: 16px 16px 42px;
+      outline: none;
+      color: var(--ink);
+      background: #fbfcfc;
+      font: inherit;
+      font-size: 18px;
+      line-height: 1.45;
+      transition: .2s ease;
+    }
+
+    textarea:focus {
+      background: #fff;
+      border-color: var(--wa);
+      box-shadow: 0 0 0 4px rgba(18,140,126,.10);
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+      margin: 9px 2px 0;
+    }
+
+    .counter {
+      position: absolute;
+      right: 12px;
+      bottom: 10px;
+      font-size: 11px;
+      color: #8a949b;
+      background: rgba(255,255,255,.9);
+      padding: 3px 7px;
+      border-radius: 8px;
+    }
+
+    .preview {
+      margin-top: 22px;
+      background: #f5fbf9;
+      border: 1px solid #d9efea;
+      border-radius: 18px;
+      padding: 17px 16px;
+    }
+
+    .preview-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 11px;
+    }
+
+    .preview-title strong {
+      font-size: 14px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: var(--wa-soft);
+      color: var(--wa-dark);
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .message {
+      white-space: pre-wrap;
+      font-size: 14px;
+      line-height: 1.62;
+      color: #27323a;
+      word-break: break-word;
+    }
+
+    .message b {
+      font-weight: 800;
+    }
+
+    .actions {
+      margin-top: 22px;
+      display: grid;
+      gap: 10px;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+      border-radius: 16px;
+      min-height: 52px;
+      padding: 0 18px;
+      font: inherit;
+      font-weight: 800;
+      font-size: 15px;
+      transition: transform .12s ease, box-shadow .15s ease, opacity .15s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:active {
+      transform: translateY(1px) scale(.995);
+    }
+
+    .send {
+      background: linear-gradient(135deg, var(--wa-dark), var(--wa));
+      color: #fff;
+      box-shadow: 0 10px 24px rgba(18,140,126,.22);
+    }
+
+    .send:disabled {
+      cursor: not-allowed;
+      opacity: .55;
+      box-shadow: none;
+    }
+
+    .secondary {
+      background: #f1f5f6;
+      color: #324049;
+    }
+
+    .status {
+      min-height: 20px;
+      margin-top: 12px;
+      font-size: 12px;
+      line-height: 1.5;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .status.error { color: var(--danger); }
+    .status.success { color: var(--wa-dark); font-weight: 700; }
+
+    .footer {
+      padding: 0 24px 24px;
+      color: #89939a;
+      font-size: 11px;
+      line-height: 1.55;
+      text-align: center;
+    }
+
+    @media (max-width: 430px) {
+      body { padding: 12px; }
+      .app { border-radius: 22px; }
+      .hero, .content { padding-left: 18px; padding-right: 18px; }
+      .footer { padding-left: 18px; padding-right: 18px; }
+      textarea { font-size: 17px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="hero">
+      <div class="brand-row">
+        <div class="brand-icon" aria-hidden="true">💬</div>
+        <div>
+          <h1>WhatsApp Business Sender</h1>
+          <p>Kirim pesan ke nomor WhatsApp tanpa perlu menyimpan kontak terlebih dahulu.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="content">
+      <label class="field-label" for="phone">Nomor WhatsApp</label>
+
+      <div class="field-wrap">
+        <textarea
+          id="phone"
+          inputmode="numeric"
+          autocomplete="tel"
+          spellcheck="false"
+          maxlength="30"
+          placeholder="Contoh: 085749399288&#10;atau: 6285749399288"
+          aria-label="Nomor WhatsApp"
+        ></textarea>
+        <div class="counter"><span id="count">0</span>/30</div>
+      </div>
+
+      <div class="hint">
+        Bisa ditulis dengan format <b>08xxxxxxxxxx</b> atau <b>628xxxxxxxxxx</b>.
+        Spasi, tanda +, dan tanda baca akan dibersihkan otomatis.
+      </div>
+
+      <div class="preview">
+        <div class="preview-title">
+          <strong>Pesan yang akan dikirim</strong>
+          <span class="badge">WhatsApp Business</span>
+        </div>
+
+        <div class="message"><b>YAMAHA Semakin di Depan</b>
+
+Saya <b>Fauzi SBR Jiwan Madiun</b>, simpan nomor ini untuk mendapatkan informasi PROMO dari Yamaha.
+Terima kasih</div>
+      </div>
+
+      <div class="actions">
+        <button id="sendBtn" class="send" type="button" disabled>
+          Kirim via WhatsApp Business
+        </button>
+        <button id="clearBtn" class="secondary" type="button">
+          Bersihkan nomor
+        </button>
+      </div>
+
+      <div id="status" class="status" role="status" aria-live="polite"></div>
+    </section>
+
+    <div class="footer">
+      Tombol akan membuka chat WhatsApp dengan pesan sudah terisi. Untuk alasan keamanan WhatsApp,
+      pengiriman akhir tetap dilakukan dengan menekan tombol <b>Kirim</b> di aplikasi WhatsApp Business.
+    </div>
+  </main>
+
+  <script>
+    const phoneInput = document.getElementById('phone');
+    const count = document.getElementById('count');
+    const sendBtn = document.getElementById('sendBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const statusEl = document.getElementById('status');
+
+    const message =
+`*YAMAHA Semakin di Depan*
+
+Saya *Fauzi SBR Jiwan Madiun*, simpan nomor ini untuk mendapatkan informasi PROMO dari Yamaha.
+Terima kasih`;
+
+    function normalizePhone(raw) {
+      let value = String(raw || '').trim();
+
+      // Remove common separators and formatting characters.
+      value = value.replace(/[\\s\\-().]/g, '');
+
+      // Remove leading +.
+      if (value.startsWith('+')) value = value.slice(1);
+
+      // Convert Indonesian local format 08... to international 628...
+      if (value.startsWith('08')) {
+        value = '62' + value.slice(1);
+      }
+
+      return value;
+    }
+
+    function isValidPhone(phone) {
+      return /^628\\d{8,13}$/.test(phone);
+    }
+
+    function update() {
+      const raw = phoneInput.value;
+      count.textContent = raw.length;
+
+      const normalized = normalizePhone(raw);
+      sendBtn.disabled = !isValidPhone(normalized);
+
+      statusEl.textContent = '';
+      statusEl.className = 'status';
+
+      if (raw.trim() && !isValidPhone(normalized)) {
+        statusEl.textContent = 'Format nomor belum valid. Contoh: 085749399288 atau 6285749399288.';
+        statusEl.className = 'status error';
+      }
+    }
+
+    function openWhatsAppBusiness(phone) {
+      const encodedText = encodeURIComponent(message);
+
+      // Android intent URL: explicitly target WhatsApp Business package.
+      // Package name: com.whatsapp.w4b
+      const intentUrl =
+        `intent://send?phone=${phone}&text=${encodedText}` +
+        `#Intent;scheme=whatsapp;package=com.whatsapp.w4b;end`;
+
+      try {
+        window.location.href = intentUrl;
+      } catch (e) {
+        statusEl.textContent =
+          'WhatsApp Business tidak dapat dibuka. Pastikan aplikasi WhatsApp Business terpasang.';
+        statusEl.className = 'status error';
+      }
+
+      // No wa.me fallback is used, because it could open WhatsApp biasa.
+      setTimeout(() => {
+        if (!document.hidden) {
+          statusEl.textContent =
+            'Jika aplikasi tidak terbuka, buka halaman ini dari Chrome Android dan pastikan WhatsApp Business terpasang.';
+          statusEl.className = 'status error';
+        }
+      }, 1800);
+    }
+
+    sendBtn.addEventListener('click', () => {
+      const phone = normalizePhone(phoneInput.value);
+
+      if (!isValidPhone(phone)) {
+        statusEl.textContent = 'Nomor belum valid.';
+        statusEl.className = 'status error';
+        return;
+      }
+
+      statusEl.textContent = `Membuka WhatsApp Business untuk ${phone}…`;
+      statusEl.className = 'status success';
+
+      openWhatsAppBusiness(phone);
+    });
+
+    clearBtn.addEventListener('click', () => {
+      phoneInput.value = '';
+      update();
+      phoneInput.focus();
+    });
+
+    phoneInput.addEventListener('input', update);
+    update();
+  </script>
+</body>
+</html>
