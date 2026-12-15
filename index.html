@@ -143,12 +143,6 @@
       box-shadow: 0 0 0 4px rgba(18,140,126,.10);
     }
 
-    .hint {
-      color: var(--muted);
-      font-size: 12px;
-      line-height: 1.45;
-      margin: 9px 2px 0;
-    }
 
     .counter {
       position: absolute;
@@ -162,7 +156,7 @@
     }
 
     .preview {
-      margin-top: 22px;
+      margin-top: 8px;
       background: #f5fbf9;
       border: 1px solid #d9efea;
       border-radius: 18px;
@@ -206,7 +200,7 @@
     }
 
     .actions {
-      margin-top: 22px;
+      margin-top: 14px;
       display: grid;
       gap: 10px;
     }
@@ -240,10 +234,6 @@
       box-shadow: none;
     }
 
-    .secondary {
-      background: #f1f5f6;
-      color: #324049;
-    }
 
     .status {
       min-height: 20px;
@@ -257,19 +247,11 @@
     .status.error { color: var(--danger); }
     .status.success { color: var(--wa-dark); font-weight: 700; }
 
-    .footer {
-      padding: 0 24px 24px;
-      color: #89939a;
-      font-size: 11px;
-      line-height: 1.55;
-      text-align: center;
-    }
 
     @media (max-width: 430px) {
       body { padding: 12px; }
       .app { border-radius: 22px; }
       .hero, .content { padding-left: 18px; padding-right: 18px; }
-      .footer { padding-left: 18px; padding-right: 18px; }
       textarea { font-size: 17px; }
     }
   </style>
@@ -281,7 +263,6 @@
         <div class="brand-icon" aria-hidden="true">💬</div>
         <div>
           <h1>WhatsApp Business Sender</h1>
-          <p>Kirim pesan ke nomor WhatsApp tanpa perlu menyimpan kontak terlebih dahulu.</p>
         </div>
       </div>
     </section>
@@ -296,16 +277,18 @@
           autocomplete="tel"
           spellcheck="false"
           maxlength="30"
-          placeholder="Contoh: 085749399288&#10;atau: 6285749399288"
           aria-label="Nomor WhatsApp"
         ></textarea>
         <div class="counter"><span id="count">0</span>/30</div>
       </div>
 
-      <div class="hint">
-        Bisa ditulis dengan format <b>08xxxxxxxxxx</b> atau <b>628xxxxxxxxxx</b>.
-        Spasi, tanda +, dan tanda baca akan dibersihkan otomatis.
+      <div class="actions">
+        <button id="sendBtn" class="send" type="button" disabled>
+          Kirim via WhatsApp Business
+        </button>
       </div>
+
+      <div id="status" class="status" role="status" aria-live="polite"></div>
 
       <div class="preview">
         <div class="preview-title">
@@ -318,30 +301,13 @@
 Saya <b>Fauzi SBR Jiwan Madiun</b>, simpan nomor ini untuk mendapatkan informasi PROMO dari Yamaha.
 Terima kasih</div>
       </div>
-
-      <div class="actions">
-        <button id="sendBtn" class="send" type="button" disabled>
-          Kirim via WhatsApp Business
-        </button>
-        <button id="clearBtn" class="secondary" type="button">
-          Bersihkan nomor
-        </button>
-      </div>
-
-      <div id="status" class="status" role="status" aria-live="polite"></div>
     </section>
-
-    <div class="footer">
-      Tombol akan membuka chat WhatsApp dengan pesan sudah terisi. Untuk alasan keamanan WhatsApp,
-      pengiriman akhir tetap dilakukan dengan menekan tombol <b>Kirim</b> di aplikasi WhatsApp Business.
-    </div>
   </main>
 
   <script>
     const phoneInput = document.getElementById('phone');
     const count = document.getElementById('count');
     const sendBtn = document.getElementById('sendBtn');
-    const clearBtn = document.getElementById('clearBtn');
     const statusEl = document.getElementById('status');
 
     const message =
@@ -354,7 +320,7 @@ Terima kasih`;
       let value = String(raw || '').trim();
 
       // Remove common separators and formatting characters.
-      value = value.replace(/[\\s\\-().]/g, '');
+      value = value.replace(/[\s\-().]/g, '');
 
       // Remove leading +.
       if (value.startsWith('+')) value = value.slice(1);
@@ -368,7 +334,7 @@ Terima kasih`;
     }
 
     function isValidPhone(phone) {
-      return /^628\\d{8,13}$/.test(phone);
+      return /^628\d{8,13}$/.test(phone);
     }
 
     function update() {
@@ -382,7 +348,7 @@ Terima kasih`;
       statusEl.className = 'status';
 
       if (raw.trim() && !isValidPhone(normalized)) {
-        statusEl.textContent = 'Format nomor belum valid. Contoh: 085749399288 atau 6285749399288.';
+        statusEl.textContent = 'Format nomor belum valid.';
         statusEl.className = 'status error';
       }
     }
@@ -429,11 +395,6 @@ Terima kasih`;
       openWhatsAppBusiness(phone);
     });
 
-    clearBtn.addEventListener('click', () => {
-      phoneInput.value = '';
-      update();
-      phoneInput.focus();
-    });
 
     phoneInput.addEventListener('input', update);
     update();
